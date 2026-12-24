@@ -135,7 +135,39 @@ mean/median ratio of 14.
 
 ---
 
-## L6 - The intake term is a bound, not an estimate
+## L6 - LARGELY CLOSED 2026-12-24: measured from GHS-Panel Wave 5
+
+**Resolution:** bread intake is no longer a bound. `intake_microdata.py`
+derives it from the Wave 5 7-day consumption module (n = 4,715
+households), weighted by `popw x hhsize`:
+
+| | mean | P5 | P50 | P95 |
+|---|---|---|---|---|
+| Consumers only (n = 2,454) | **30.4** | 8.3 | 24.6 | 69.6 |
+| All population (n = 4,715) | **15.1** | 0 | 0 | 54.8 |
+
+All figures g/person/day. 52.0% of households ate bread in the recall
+week. The post-planting visit gives 34.1 g/day consumers-only, 12% above
+the post-harvest figure, which is a reasonable seasonal stability check
+rather than a contradiction.
+
+**It validates the old bound.** The wheat-supply ceiling was 40-68.5
+g/day for *all* wheat products. Measured bread alone, at 30.4 g/day for
+consumers, sits below it - exactly as it must, since wheat also becomes
+noodles, pasta and semovita. The bound was a true bound.
+
+**Edo State specifically:** 31.1 g/day consumers-only (n = 118), close to
+the national figure. The South South *zone* is higher at 38.6, but Edo
+itself is not, and n = 118 makes its own estimate noisy. The national
+consumer figure is the defensible denominator; quoting the zone would
+overstate it.
+
+What still stands from the original entry is below, because the measured
+figure inherits its own limits - L13 and L14 in particular.
+
+---
+
+### Original entry: the intake term is a bound, not an estimate
 
 **What:** No published per-capita *bread* consumption figure for Nigeria in
 grams per day exists that we can find. NLSS 2018/19 and GHS-Panel Wave 5
@@ -209,22 +241,22 @@ sodium, **94% of the WHO adult daily target**.
 
 ---
 
-## L12 - The Monte Carlo intake prior is assumed, not measured
+## L12 - CLOSED 2026-12-24: the prior was replaced with survey data
 
-**What:** `exposure.py --mc` draws bread intake from Triangular(25, 75,
-200 g/day) whenever `data/nigeria_bread_intake_g_day.csv` is absent. That
-is a statement of what we can defend without a survey - a floor, a typical
-day, a heavy-consumer ceiling - not a measurement. Putting a smooth curve
-on a guess does not make it data.
+**Original concern:** `--mc` drew intake from Triangular(25, 75, 200
+g/day), which is a defensible guess, not a measurement.
 
-**Claim threatened:** every Monte Carlo percentile, and the headline
-"% of people above 1e-5".
+**Resolution:** `src/intake_microdata.py` now derives intake from
+GHS-Panel Wave 5 and `--mc` resamples it. The fallback prior remains in
+the code for anyone running without the survey, and still labels itself
+ASSUMED PRIOR on every panel.
 
-**How we state it:** the run prints the prior in full and labels it
-ASSUMED PRIOR on every panel. Results from it are described as
-*illustrative of how variability propagates*, never as a population risk
-estimate. `src/intake_microdata.py` upgrades this automatically the moment
-GHS-Panel Wave 5 is processed; until then L6 and L12 both stand.
+**How wrong the guess was, which is the point of having done this:** the
+triangular prior had a mean of 100 g/day. The measured consumer mean is
+**30.4 g/day**. The prior overstated intake roughly 3.3x, and since risk
+is linear in intake it overstated mean risk by the same factor
+(1.60e-2 -> 4.77e-3). A plausible-looking guess was wrong by more than
+three times, in the direction that flatters the finding.
 
 ---
 
@@ -279,17 +311,22 @@ quantity the slope factor was built for. Neither is quoted alone.
 
 ---
 
-## L16 - Unmapped non-standard units (pending)
+## L16 - CLOSED 2026-12-24: no unmapped units in the bread item
 
-**What:** Households report bread as "2 loaves" or "3 slices", not in
-kilograms, so quantities must be joined to the survey's conversion factor
-table on item and unit. Some rows never match.
+**Original concern:** households report "2 loaves", not kilograms, so
+quantities need a conversion factor, and unmatched rows silently vanish.
 
-**How we will state it:** `intake_microdata.py` is written to report the
-exact percentage of unmapped rows rather than dropping them quietly. That
-percentage, and the direction of the bias it creates, gets recorded here
-once the survey is processed. This entry is a placeholder and is marked as
-such until then.
+**Resolution:** GHS-Panel Wave 5 ships the conversion factor already
+merged into the consumption file (`s5bq2_cvn`, keyed on
+item-unit-size-zone). For the bread item, **0.00% of reporting households
+are unmapped** in both visits - quantity and factor are non-null on
+exactly the same rows. The script measures and prints this rather than
+assuming it.
+
+Validated independently: quantity x factor gives a median of 1.15 kg of
+bread per household per week, which is the right order of magnitude. Had
+the factor converted to something other than kilograms, that number would
+have been absurd.
 
 ---
 

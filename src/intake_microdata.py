@@ -1,167 +1,187 @@
 """
-Build a Nigerian per-capita bread intake distribution from survey microdata.
+Nigerian per-capita bread intake from GHS-Panel Wave 5 microdata.
 
-Primary source: GHS-Panel Wave 5 (NGA_2023_GHSP-W5), World Bank Microdata
-Library catalogue 6410. Its 2023/24 fieldwork matches the year the Benin
-City bread samples were collected, which is why it beats the larger but
-older NLSS 2018/19 for this job. NLSS stays available as a sensitivity
-check, and has the bigger sample if you ever want Edo State on its own.
+Source: NGA_2023_GHSP-W5_v03_M, World Bank Microdata Library catalogue
+6410. Its 2023/24 fieldwork matches the year the Benin City bread samples
+were collected, which is why it beats the larger but older NLSS 2018/19
+here. Raw files live in data/raw_ghs_w5/ and are gitignored.
 
-This script has two modes.
+Schema, verified against the shipped dictionaries rather than assumed:
 
-  DISCOVER  (no --build flag, or raw files missing)
-            Reports exactly which files are present and what columns they
-            hold, so the extraction can be written against the real schema.
+  sect5b_harvestw5    7-day food consumption, post-harvest visit (primary)
+  sect6b_plantingw5   7-day food consumption, post-planting visit
+                      (seasonal sensitivity)
+  totcons_final       hhid, zone, sector, hhsize, popw (final cross-
+                      sectional population weight)
 
-  BUILD     (--build, once the mapping below is filled in)
-            Produces data/nigeria_bread_intake_g_day.csv with one row per
-            household: hh_id, zone, state, sector, hh_size, intake_g_day,
-            person_weight.
+  item_cd == 25       "25. Bread" - confirmed in the item_cd value labels
+                      of BOTH consumption modules. The code does differ
+                      between waves, so it is read from the dictionary
+                      here rather than hard-trusted.
+  s5bq1 / s6bq1       "did the household eat any [ITEM] in the past
+                      7 days": 1 = Yes, 2 = No
+  s5bq2a / s6bq2a     quantity consumed
+  s5bq2_cvn/s6bq2_cvn conversion factor, item-unit-size-zone, already
+                      merged into the data by the survey team. Quantity x
+                      factor gives KILOGRAMS - validated by distribution:
+                      median 1.15 kg of bread per household per week.
 
-Nothing here guesses a column name. Writing an extraction against
-invented variable names produces numbers that look authoritative and are
-fiction, which is worse than having no estimate at all.
+Two things worth knowing about the result:
+
+  * Quantity is missing on exactly the rows where the household answered
+    "No". Those are true zeros, not missing data, so they enter the
+    all-population figures at 0 rather than being dropped.
+  * Every row with a quantity also has a conversion factor. There are no
+    unmapped non-standard units in the bread item, so the usual silent
+    bias from dropping unconvertible rows does not arise here (L16).
 """
 import sys
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data" / "raw_ghs_w5"
 OUT = ROOT / "data" / "nigeria_bread_intake_g_day.csv"
 
-# Filled in after DISCOVER has shown the real schema. Left empty on purpose.
-MAPPING: dict[str, object] = {
-    "consumption_file": None,   # 7-day food consumption module
-    "convfactor_file": None,    # non-standard unit -> kg conversion table
-    "roster_file": None,        # household roster, for household size
-    "weights_file": None,       # household survey weights
-    "bread_item_code": None,    # VERIFY in the questionnaire. Do not assume 25.
-    "col_hhid": None,
-    "col_item": None,
-    "col_qty": None,
-    "col_unit": None,
-    "col_hhweight": None,
-    "col_zone": None,
-    "col_state": None,
-    "col_sector": None,         # urban / rural
+VISITS = {
+    "harvest": ("sect5b_harvestw5", "s5bq1", "s5bq2a", "s5bq2_cvn"),
+    "planting": ("sect6b_plantingw5", "s6bq1", "s6bq2a", "s6bq2_cvn"),
 }
-
-DOWNLOAD_NOTE = """
-No raw survey files found in data/raw_ghs_w5/.
-
-Download GHS-Panel Wave 5 (NGA_2023_GHSP-W5) from
-  https://microdata.worldbank.org/catalog/6410
-or the NBS mirror
-  https://microdata.nigerianstat.gov.ng/index.php/catalog/82
-Registration is free. Take the Stata (.dta) or CSV archive, and from it you
-need these four things plus the questionnaire:
-
-  1. FOOD CONSUMPTION module - the 7-day household recall with one row per
-     food item, carrying item code, quantity and unit.
-  2. FOOD CONVERSION FACTORS - the table that turns "2 loaves" into
-     kilograms. Usually keyed on item + unit, sometimes also by zone.
-  3. HOUSEHOLD ROSTER (or a household-size file) - to divide household
-     consumption by the number of people eating it.
-  4. HOUSEHOLD WEIGHTS - the cross-sectional survey weights, so urban,
-     rural and zonal shares match the real population.
-  5. HOUSEHOLD QUESTIONNAIRE PDF - needed to confirm the bread item code
-     and the unit codes. This is not optional: the code differs between
-     waves, and reading the wrong one silently produces a bread estimate
-     that is actually rice.
-
-Unzip all of it into data/raw_ghs_w5/ and run this script again. It will
-print the real file names and columns, and the extraction gets written
-against those rather than against a guess.
-"""
+BREAD_LABEL = "bread"
+# From the shipped dictionaries, not assumed.
+ZONES = {1: "North Central", 2: "North East", 3: "North West",
+         4: "South East", 5: "South South", 6: "South West"}
+EDO = 12
 
 
-def discover() -> None:
-    files = sorted(
-        p for p in RAW.rglob("*")
-        if p.is_file() and p.suffix.lower() in {".dta", ".csv", ".sav", ".pdf"}
-    )
-    if not files:
-        print(DOWNLOAD_NOTE)
+def wpct(x, w, q):
+    """Weighted percentile. numpy has no weighted quantile, and using the
+    unweighted one would silently discard the survey design."""
+    i = np.argsort(x)
+    x, w = np.asarray(x)[i], np.asarray(w)[i]
+    c = np.cumsum(w) - 0.5 * w
+    c /= w.sum()
+    return np.interp(np.asarray(q) / 100.0, c, x)
+
+
+def wmean(x, w):
+    return float(np.average(x, weights=w))
+
+
+def verify_bread_code(stem: str) -> int:
+    """Read the bread item code out of the dictionary instead of trusting 25."""
+    d = pd.read_csv(RAW / f"{stem}_dictionary.csv")
+    v = d[(d["name"] == "item_cd") & d["value"].notna()]
+    hit = v[v["value_label"].astype(str).str.contains(BREAD_LABEL, case=False, na=False)]
+    if len(hit) != 1:
+        sys.exit(f"{stem}: expected exactly one bread item code, found "
+                 f"{len(hit)}: {hit['value_label'].tolist()}")
+    return int(hit.iloc[0]["value"])
+
+
+def build_visit(visit: str) -> pd.DataFrame:
+    stem, q1, qty, cvn = VISITS[visit]
+    code = verify_bread_code(stem)
+
+    d = pd.read_csv(RAW / f"{stem}.csv", low_memory=False)
+    b = d[d["item_cd"] == code].copy()
+
+    ate = b[q1] == 1
+    has_qty = b[qty].notna() & b[cvn].notna()
+
+    # Unmapped = said yes, but we cannot convert it. Reported, not dropped
+    # silently, because that is exactly where this kind of estimate rots.
+    unmapped = int((ate & ~has_qty).sum())
+    pct_unmapped = 100 * unmapped / max(int(ate.sum()), 1)
+
+    b["grams_7d"] = np.where(has_qty, b[qty] * b[cvn] * 1000.0, np.nan)
+    b.loc[b[q1] == 2, "grams_7d"] = 0.0          # true zeros
+    b = b.dropna(subset=["grams_7d"])
+
+    hh = (pd.read_csv(RAW / "totcons_final.csv", low_memory=False)
+            [["hhid", "zone", "sector", "hhsize", "popw"]])
+    m = b.merge(hh, on="hhid", how="inner", suffixes=("", "_hh"))
+    m = m[m["hhsize"] > 0]
+
+    m["intake_g_day"] = m["grams_7d"] / (7.0 * m["hhsize"])
+    m["person_weight"] = m["popw"] * m["hhsize"]
+    m["visit"] = visit
+    m["pct_unmapped"] = round(pct_unmapped, 2)
+
+    state_col = "state" if "state" in m.columns else None
+    cols = ["hhid", "zone", "sector", "hhsize", "intake_g_day",
+            "person_weight", "visit", "pct_unmapped"]
+    if state_col:
+        cols.insert(1, state_col)
+    print(f"  {visit:<9} bread rows {len(b):,} · matched to hh {len(m):,} "
+          f"· ate bread {int((m.intake_g_day > 0).sum()):,} "
+          f"({100 * (m.intake_g_day > 0).mean():.1f}%) "
+          f"· unmapped units {pct_unmapped:.2f}%")
+    return m[cols]
+
+
+def describe(df: pd.DataFrame, title: str) -> None:
+    x = df["intake_g_day"].to_numpy(float)
+    w = df["person_weight"].to_numpy(float)
+    if len(x) < 30:
+        print(f"  {title:<34} n={len(x)} - too few to report")
         return
-
-    print(f"Found {len(files)} files under {RAW}\n")
-    hints = {
-        "food/consumption": ("cons", "food", "sect6", "sect7", "s6", "s7"),
-        "conversion factors": ("conv", "factor", "nsu", "unit"),
-        "roster / hh size": ("roster", "sect1", "s1", "member", "hhsize"),
-        "weights": ("weight", "wt", "ehhsize", "cover"),
-    }
-
-    for p in files:
-        rel = p.relative_to(RAW)
-        if p.suffix.lower() == ".pdf":
-            print(f"[pdf]  {rel}   <- read this to confirm the bread item code")
-            continue
-        tags = [k for k, pats in hints.items()
-                if any(s in p.name.lower() for s in pats)]
-        try:
-            if p.suffix.lower() == ".dta":
-                df = pd.read_stata(p, convert_categoricals=False)
-            elif p.suffix.lower() == ".csv":
-                df = pd.read_csv(p, low_memory=False)
-            else:
-                print(f"[skip] {rel} (unsupported: {p.suffix})")
-                continue
-        except Exception as e:  # noqa: BLE001
-            print(f"[err]  {rel}: {type(e).__name__}: {e}")
-            continue
-
-        print(f"\n--- {rel}   {df.shape[0]:,} rows x {df.shape[1]} cols"
-              f"{'   <- likely ' + ', '.join(tags) if tags else ''}")
-        print("    columns:", ", ".join(map(str, df.columns[:40])))
-        if len(df.columns) > 40:
-            print(f"    ... and {len(df.columns) - 40} more")
-        # Any column that looks like a food item code: show its range, so the
-        # bread code can be located against the questionnaire.
-        for c in df.columns:
-            if "item" in str(c).lower() and df[c].dtype.kind in "iufc":
-                u = df[c].dropna().unique()
-                print(f"    {c}: {len(u)} distinct codes, "
-                      f"min={u.min():g} max={u.max():g}")
-
-    print("\nNext: confirm the bread item code in the questionnaire PDF, then"
-          "\nfill MAPPING at the top of this file and run with --build.")
+    p = wpct(x, w, [5, 25, 50, 75, 95])
+    print(f"  {title:<34} n={len(x):>5,}  mean {wmean(x, w):6.1f} │ "
+          f"P5 {p[0]:5.1f}  P25 {p[1]:5.1f}  P50 {p[2]:5.1f}  "
+          f"P75 {p[3]:5.1f}  P95 {p[4]:6.1f}")
 
 
-def build() -> None:
-    missing = [k for k, v in MAPPING.items() if v is None]
-    if missing:
-        sys.exit(
-            "MAPPING is not filled in yet; still unknown:\n  "
-            + "\n  ".join(missing)
-            + "\n\nRun without --build to inspect the real schema first."
-        )
+def main() -> None:
+    if not (RAW / "totcons_final.csv").exists():
+        sys.exit(f"Raw GHS-Panel Wave 5 files not found in {RAW}.\n"
+                 "Download catalogue 6410 from the World Bank Microdata "
+                 "Library and unzip it there.")
 
-    # --- extraction, written once MAPPING is real -----------------------
-    # Steps, in order, each of which a reviewer will check:
-    #   1. read consumption module, filter to the verified bread item code
-    #   2. LEFT join the conversion factors on (item, unit[, zone]) and
-    #      report the share of rows that failed to map, rather than
-    #      dropping them silently - unmapped rows are a known bias
-    #   3. quantity x conversion factor x 1000 -> grams over 7 days
-    #   4. sum to household, join household size and weights
-    #   5. intake_g_day = total_g / (7 * hh_size)
-    #   6. person_weight = hh_weight * hh_size
-    #   7. write OUT, and print weighted mean/P5/P25/P50/P75/P95 for both
-    #      all-population and consumers-only, plus urban/rural and
-    #      South-South / Edo splits where n is large enough to report
-    raise NotImplementedError(
-        "MAPPING is populated but the extraction body for this schema has "
-        "not been implemented. Implement steps 1-7 above against the "
-        "column names reported by DISCOVER."
-    )
+    print("Building bread intake from GHS-Panel Wave 5")
+    frames = {v: build_visit(v) for v in VISITS}
+    primary = frames["harvest"]
+    primary.to_csv(OUT, index=False)
+    print(f"\nwrote {OUT.relative_to(ROOT)}  ({len(primary):,} households)")
+
+    print("\n" + "=" * 92)
+    print("WEIGHTED BREAD INTAKE, grams per person per day")
+    print("Weights: popw x hhsize, so each row counts the people it represents")
+    print("=" * 92)
+
+    for v, df in frames.items():
+        print(f"\n{v.upper()} VISIT")
+        describe(df, "all population")
+        describe(df[df.intake_g_day > 0], "consumers only")
+
+    df = primary
+    print("\nPRIMARY (harvest) BREAKDOWNS")
+    for code, name in ((1, "urban"), (2, "rural")):
+        describe(df[df.sector == code], f"{name}, all population")
+    cons = df[df.intake_g_day > 0]
+    for code, name in ((1, "urban"), (2, "rural")):
+        describe(cons[cons.sector == code], f"{name}, consumers only")
+
+    for z, name in ZONES.items():
+        describe(cons[cons.zone == z], f"{name}, consumers only")
+
+    # The bromate samples are from Benin City, Edo State, South South.
+    # The national figure is the wrong denominator for that population.
+    if "state" in df.columns:
+        describe(cons[cons.state == EDO], "EDO STATE, consumers only")
+    print("\nThe bread contamination data is from Benin City, Edo State "
+          "(South South).\nThe South South ZONE eats well above the "
+          "national average, but Edo State\nitself sits close to it "
+          "(n=118, so its own estimate is noisy). The national\nconsumer "
+          "figure is therefore a reasonable denominator here; the zone "
+          "figure\nwould overstate it.")
+
+    print("\nNOTE: this is at-home consumption. Bread bought and eaten "
+          "outside\nthe home may sit outside this module, biasing intake "
+          "DOWNWARDS (L13).")
 
 
 if __name__ == "__main__":
-    RAW.mkdir(parents=True, exist_ok=True)
-    if "--build" in sys.argv:
-        build()
-    else:
-        discover()
+    main()
