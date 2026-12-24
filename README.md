@@ -36,15 +36,25 @@ dough, and the noodle block is steamed and flash-fried.
 question.** One 120 g pack delivers **1,888 mg of sodium — 94% of the WHO
 adult daily limit.** Two packs is 189%.
 
-**5. A "non-detect" from the standard assay does not mean the bread is
-safe.** The KI spectrophotometric method used in the source study has a
-detection limit of 0.77 µg/g. Combined with measured Nigerian intake, a
-loaf sitting *exactly at* that limit — and therefore reported as clean —
-delivers **6.0× the 1e-5 risk benchmark to the median bread consumer, and
-2.0× to the lightest 5%**. **100% of bread consumers exceed the benchmark
-from a loaf reported as non-detect.** Certifying the median consumer would
-need an LOD near **0.128 µg/g**; the method in use is about **6× too
-insensitive** for the job.
+**5. A "non-detect" from a screening assay at this detection limit does
+not mean the bread is safe.** The KI and PTZ spectrophotometric methods
+used in the source study have a detection limit of 0.77 µg/g. Combined
+with measured Nigerian intake, a loaf sitting *exactly at* that limit —
+and therefore reported as clean — delivers **6.0× the 1e-5 risk benchmark
+to the median bread consumer, and 2.0× to the lightest 5%**. **100% of
+bread consumers exceed the benchmark from a loaf reported as non-detect.**
+
+Clearing a loaf at the 1e-5 level needs **0.128 µg/g** for the median
+consumer (6× lower) and **0.045 µg/g** to protect a heavy, 95th-percentile
+consumer (17× lower).
+
+*Scope:* this is about **routine and field screening** at a detection
+limit near 0.77 µg/g — the cheap, fast, equipment-light methods the source
+paper explicitly recommends for settings without chromatography.
+Confirmatory laboratories using ion chromatography or HPLC reach far lower
+limits and are not what this addresses. The finding is that a screening
+non-detect cannot be read as a clearance, not that regulators lack
+adequate confirmatory methods.
 
 This is the finding that required both datasets. The bread study has the
 assay but no intake data; the survey has intake but no contamination. The

@@ -122,12 +122,27 @@ corroborated by an independent method.
 measured intake was available, the 0.77 ug/g detection limit could be
 tested against the risk benchmark directly. A loaf at exactly the LOD
 gives the median consumer 6.0x the 1e-5 benchmark, and 100% of consumers
-exceed it. So the 19 Nigerian and 42 Finnish samples recorded as "<LOD"
-are **not** demonstrated to be below the risk benchmark - the assay
-cannot see that far down. Reported as finding 5 in the README, and the
-reason our left-censoring sensitivity analysis matters more than it
-first appeared: the substitution choice is not a technicality, it is the
-difference between 61% and 100% of consumers over the benchmark.
+exceed it. Clearing a loaf at 1e-5 would need 0.128 ug/g for the median
+consumer and 0.045 ug/g for a 95th-percentile consumer. Reported as
+finding 5 in the README.
+
+**What this does and does not say about the non-detects.** It is a
+statement about the *assay's resolving power*, not about the samples. For
+any loaf recorded as "<LOD" by this method, in either country, the result
+is uninformative at the 1e-5 level: the instrument cannot see down to
+where the benchmark sits. That is not evidence of hidden bromate. For the
+Finnish samples in particular there is positive evidence the other way -
+bromate has been banned in the EU since 1992, and ICP-MS total bromine on
+the Finnish batch sits at or below the published natural background
+(1.5-5.4 ug/g against 7.3 +/- 2.3), which is what uncontaminated bread
+looks like. The correct reading is that a screening non-detect is not a
+clearance, not that non-detects are concealing contamination.
+
+It also explains why the left-censoring sensitivity analysis matters more
+than it first appeared. The substitution choice is not housekeeping: it
+moves the share of consumers over the benchmark from 61% to 100%, because
+it is really a question about whether non-detects can be treated as
+zero - and this finding says they cannot be treated as demonstrated-safe.
 
 ---
 

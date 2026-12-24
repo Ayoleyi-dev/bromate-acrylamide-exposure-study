@@ -219,11 +219,10 @@ def lod_adequacy(intake_path: Path, bw_kg: float = 60.0) -> None:
 
     risk_at_lod = LOD_UGG * x / 1000.0 / bw_kg * SLOPE
     share = 100 * w[risk_at_lod > 1e-5].sum() / w.sum()
-    needed = 1e-5 * 1000 * bw_kg / (wq(50) * SLOPE)
 
     print()
     print("=" * 76)
-    print("IS THE ASSAY SENSITIVE ENOUGH TO CERTIFY SAFETY?")
+    print("IS THE SCREENING ASSAY SENSITIVE ENOUGH TO CERTIFY SAFETY?")
     print(f"Risk to a bread consumer from a loaf sitting exactly at the "
           f"{LOD_UGG} ug/g limit")
     print("=" * 76)
@@ -235,11 +234,17 @@ def lod_adequacy(intake_path: Path, bw_kg: float = 60.0) -> None:
               f"({r / 1e-5:5.1f}x the 1e-5 benchmark)")
     print(f"\n   {share:.1f}% of bread consumers exceed 1e-5 from a loaf "
           f"reported as NON-DETECT.")
-    print(f"   An LOD of {needed:.3f} ug/g would be needed to certify the "
-          f"median consumer;")
-    print(f"   the KI method's {LOD_UGG} ug/g is {LOD_UGG / needed:.1f}x too high.")
-    print("\n   So 'below the detection limit' does not mean 'below the risk")
-    print("   benchmark' for this method. A non-detect is not a pass.")
+    print("\n   Detection limit that WOULD support a 1e-5 clearance:")
+    for name, q in (("median consumer (50th)", 50), ("heavy consumer (95th)", 95)):
+        need = 1e-5 * 1000 * bw_kg / (wq(q) * SLOPE)
+        print(f"     {name:<24} {need:.3f} ug/g   "
+              f"({LOD_UGG / need:.0f}x lower than {LOD_UGG})")
+    print("\n   Scope: this applies to the KI and PTZ spectrophotometric")
+    print("   methods used in the source study, and to routine or field")
+    print("   screening at a comparable detection limit. Confirmatory")
+    print("   laboratories using chromatographic methods (ion chromatography,")
+    print("   HPLC) reach far lower limits and are not what this addresses.")
+    print("   For a screening assay at this LOD, a non-detect is not a pass.")
 
 
 def main() -> None:
