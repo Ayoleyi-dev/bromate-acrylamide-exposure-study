@@ -1,0 +1,256 @@
+# Limitations register
+
+Written before results are finalised, so that nothing here is chosen after
+the fact to suit a conclusion. Each entry names **the specific claim it
+threatens**, not just the problem. A limitation that threatens no claim we
+make is noise; a limitation that threatens our headline needs a sensitivity
+analysis beside it.
+
+Primary data source: Osemwowa, E. U. & Pohjanvirta, R. (2023). "Adulteration
+of Bread with Potassium Bromate: A Comparative Study between Nigeria and
+Finland." *Journal of Food and Nutrition Research* 11(2), 109-114.
+doi:10.12691/jfnr-11-2-1. CC BY 4.0. Table 1 extracted from the
+open-access PDF by us.
+
+**Extraction check passed:** our extraction yields exactly 15 Nigerian
+samples above 10 ug/g, matching the count stated in the paper's own
+discussion. This is independent evidence the table transcribed correctly.
+
+---
+
+## L1 - Per-sample grain type is not recoverable
+
+**What:** The paper gives grain composition only as group totals for the
+Nigerian set (15 oat, 15 wheat, 10 multigrain, 10 whole-grain barley). It
+never states which loaf is which. Our CSV therefore has no `bread_type`
+column.
+
+**Claim threatened:** The authors' statement that "there was no correlation
+between bromate concentrations and the grains of which the bread was baked."
+We cannot verify it, and neither can any other reader.
+
+**What we can still establish from the published text:** their evidence is
+the split of the 15 loaves above 10 ug/g - 5 wheat, 5 oat, 2 barley, 3
+multigrain. Under the null that grain is irrelevant, the proportional
+expectation given group sizes is 4.5 / 4.5 / 3.0 / 3.0. The observed split
+is almost exactly that, so the claim is *consistent* with their data. But
+15 observations across 4 groups has close to no power to detect a real
+difference.
+
+**How we state it:** "No evidence of an association between grain type and
+bromate level was reported; the study was not powered to detect one."
+We do **not** write "grain type does not affect bromate level." Absence of
+evidence is not evidence of absence, and the distinction is the whole point.
+
+**Action:** requested per-sample data from the corresponding author. If it
+arrives, this becomes a real sub-analysis. If not, L1 stands as written.
+
+---
+
+## L2 - Three samples disagree with the paper's own mismatch count
+
+**What:** Nigerian samples 9, 10 and 33 are recorded in Table 1 as `<LOD`
+by both spectrophotometric methods, yet their staining reaction is "Light
+purple." The text states that "except for two cases" visual observation
+correctly separated below- from above-LOD samples. We count three. No
+Finnish sample disagrees in either direction, and no above-LOD sample
+failed to stain.
+
+**Possible explanations, none verifiable from the publication:** a
+typesetting error in Table 1; an error in the text's count; or the authors
+counting mismatches in one direction only.
+
+**Claim threatened:** *Not* the exposure estimate - see the sensitivity
+analysis in `src/moe.py`, which shows the mean moves from 51.13 to at most
+51.17 ug/g under every plausible treatment of those three samples, and the
+median does not move at all. The discrepancy is immaterial to our headline.
+
+What it does threaten is the paper's **practical field-method claim** - that
+visual stain intensity can rank samples reliably where no spectrophotometer
+is available. If 3 of 50 Nigerian samples stain without measurable bromate,
+the false-positive rate for the visual method is 3/19 among true negatives
+(~16%), not the ~4% the text implies. For a screening method intended for
+field use by regulators, that difference matters.
+
+**How we state it:** report the discrepancy, report our count, report that
+it does not affect the exposure result, and flag the implication for the
+visual method specifically.
+
+**Action:** raised with the corresponding author alongside L1.
+
+---
+
+## L3 - Bromate has no canonical food-regulatory reference dose
+
+**What:** EFSA's acrylamide BMDL10 of 0.17 mg/kg bw/day is a canonical
+regulatory value. The bromate figure we use for the margin-of-exposure
+comparison - hBMDL10 0.65 mg/kg bw/day - is derived from the Kurokawa renal
+tumour data via an allometric factor of 4 in a *pool-water* assessment. It
+is the only bromate reference point expressed as a dose that we have
+sourced. WHO's own route is different: a cancer potency slope of 0.19 per
+mg/kg bw/day with low-dose linear extrapolation, which yields a risk
+estimate rather than an MOE.
+
+**Claim threatened:** any *absolute* bromate MOE we quote.
+
+**How we state it:** bromate MOEs are labelled provisional. The robust
+finding is the **ordering** - bromate in Benin City bread sits roughly one
+to two orders of magnitude worse than acrylamide in ordinary retail bread -
+which holds under either reference point. We report the WHO slope-factor
+risk estimate separately and never mix the two frameworks in one comparison.
+
+---
+
+## L4 - Analytical method is non-specific and biased near the LOD
+
+**What:** The KI and PTZ methods measure oxidising capacity, not bromate
+directly. The authors' own recovery test: 214% at 5 ug/ml, 60% at 50
+ug/ml, 102% at 100 ug/ml. Values near the LOD are therefore inflated,
+possibly around two-fold. The authors say so themselves.
+
+**Claim threatened:** the low end of the distribution, and hence the median
+and our median-based MOE. The high-concentration samples that drive the
+mean are the better-recovered ones.
+
+**Supporting evidence that the signal is real:** ICP-MS total bromine on a
+separate batch gave 21-25 ug/g for all 8 Nigerian samples against 1.5-5.4
+ug/g for 6 of 7 Finnish ones, with a published natural background of
+7.3 +/- 2.3 ug/g (Cunningham & Warner 2000, n=5). The Nigerian excess is
+corroborated by an independent method.
+
+---
+
+## L5 - One sample is right-censored
+
+**What:** Nigerian sample 30 exceeded the top calibration standard, reported
+only as >1000 ug/g. We store it as 1000 with `censor_ki = right`, which is
+a floor, not a measurement.
+
+**Claim threatened:** the mean. Dropping it moves the mean from 51.13 to
+31.77 ug/g - a 38% change from a single observation.
+
+**How we state it:** report mean with and without it, always report the
+median alongside, and never quote a mean alone on a distribution with a
+mean/median ratio of 14.
+
+---
+
+## L6 - The intake term is a bound, not an estimate
+
+**What:** No published per-capita *bread* consumption figure for Nigeria in
+grams per day exists that we can find. NLSS 2018/19 and GHS-Panel Wave 5
+contain the underlying consumption modules but publish expenditure, not
+quantities.
+
+**What we now have (partial resolution):** three routes to a *wheat* figure.
+
+| Source | Figure | g/day |
+|---|---|---|
+| USDA FAS (2025) | 25 kg wheat/capita/yr | 68.5 |
+| FAOSTAT via FFI Nigeria profile | wheat in food supply | 40 |
+| OWID/FAOSTAT (2024) | 155 kcal/capita/day from wheat | ~46 at 340 kcal/100 g |
+
+The USDA and FAOSTAT figures disagree by ~70%, and the reason is
+definitional, not an error: USDA "consumption" is total domestic use, while
+FAOSTAT "food supply" is net of feed, seed, waste and industrial use. Quote
+both and say why they differ; do not average them.
+
+**The remaining gap:** all three are **wheat**, not bread. Wheat in Nigeria
+also becomes noodles, pasta, semovita and confectionery. The bread fraction
+is unknown. So 40-68.5 g/day is an **upper bound on bread intake**, not an
+estimate of it, and every bromate dose derived from it is correspondingly
+an upper bound.
+
+**A second gap:** these are per-capita averages across the whole
+population, including people who eat no bread. Exposure assessment usually
+wants consumer-only intake, which is higher. The two errors push in
+opposite directions and do not cancel in any knowable way.
+
+**Claim threatened:** every absolute dose and MOE in the project.
+
+**How we state it:** results are presented across the bounded range, never
+as a point estimate, and labelled as upper bounds. Deriving a bread-specific
+consumer intake from NLSS or GHS-Panel microdata remains the highest-value
+open task and would be an original contribution.
+
+---
+
+## L8 - CLOSED 2026-12-24: Nigerian label obtained
+
+**Original concern:** nutrition figures came from foreign retailer listings
+that disagreed with each other, with pack fat content assumed outright.
+
+**Resolution:** the pack was photographed. Product identified as Indomie
+Chicken Flavour **Super Pack**, Dufil Prima Foods, NAFDAC 01-0877, batch
+A51, produced 25 Oct 2026. Full panel transcribed in
+`data/indomie_nutrition_label.md`.
+
+**Important correction this produced:** the label declares **salt (4 g per
+100 g), not sodium.** Sodium must be derived as salt x 0.3934 = 1574 mg per
+100 g. Reading the printed figure as sodium would have overstated it 2.5x;
+and the label's own 70% DV is against a 2300 mg reference, not WHO's 2000
+mg, so quoting that percentage against WHO would have understated it. The
+earlier retailer-based estimate (1110 mg/pack) turned out close to the
+label-derived 70 g figure (1102 mg), but that was luck, not method.
+
+---
+
+## L11 - CLOSED 2026-12-24: net weight is 120 g
+
+**Original concern:** no photograph showed the net weight, so per-pack
+figures had to be carried for both a 70 g and a 120 g candidate.
+
+**Resolution:** confirmed from the pack as **120 g**. This matches the
+inference from the cooking instructions (400 cc of water, against 300 cc
+for the standard pack), but the figure is now read rather than inferred.
+
+All per-pack results are now single-valued. One pack delivers 1,888 mg
+sodium, **94% of the WHO adult daily target**.
+
+---
+
+## L9 - No Nigerian acrylamide measurements exist in our data
+
+**What:** Every acrylamide concentration used is from outside Nigeria -
+UK retail bread (FSA), Chinese instant noodles (Hebei LC-MS/MS), Japanese
+surveys, Bangladeshi noodles. Acrylamide formation depends on frying
+temperature, time, moisture and asparagine content of the flour, all of
+which vary by producer and market.
+
+**Claim threatened:** any statement that Nigerian bread or Nigerian Indomie
+contains a particular acrylamide level.
+
+**How we state it:** acrylamide results are explicitly labelled as
+*transferred from non-Nigerian measurements* and framed as indicative of
+the product category, not of the Nigerian product. The comparison between
+bread and noodles is internally consistent because both are transferred the
+same way; the absolute values are not Nigerian.
+
+---
+
+## L10 - CLOSED 2026-12-24: TBHQ is not in the product
+
+**Original concern:** the TBHQ figure assumed the Codex/Hong Kong maximum
+of 200 mg/kg on a fat basis, with no measurement of TBHQ in Indomie.
+
+**Resolution:** a photograph of the Nigerian retail pack shows the noodle
+block declares **no antioxidant of any kind** - no E319, E320 or E321. An
+added antioxidant would require declaration. TBHQ is therefore dropped from
+the analysis entirely rather than reported at a worst-case level.
+
+See `data/indomie_pack_ingredients.md` for the full transcription. This is
+the correct outcome: the limitation was removed by getting primary data,
+not managed by hedging the number.
+
+---
+
+## L7 - Single city, single time point
+
+**What:** n = 50, Benin City, one collection period. The seven earlier
+Nigerian studies (Abuja n=20, Jalingo n=20, Kaduna n=5, Eastern Nigeria
+n=23, Uyo n=4, Ibadan n=30) are from different cities, years and methods.
+
+**Claim threatened:** any statement about "Nigerian bread" as a whole.
+
+**How we state it:** findings are about Benin City. National statements wait
+for the pooled analysis, and will carry between-study heterogeneity.

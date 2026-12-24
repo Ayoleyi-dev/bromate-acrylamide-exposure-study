@@ -1,0 +1,101 @@
+sample_id,country,city,conc_ki_ugg,conc_ptz_ugg,censor_ki,staining
+1,Finland,Helsinki,,,left,No change
+2,Finland,Helsinki,,,left,No change
+3,Finland,Helsinki,,,left,No change
+4,Finland,Helsinki,,,left,No change
+5,Finland,Helsinki,,,left,No change
+6,Finland,Helsinki,,,left,No change
+7,Finland,Helsinki,,,left,No change
+8,Finland,Helsinki,,,left,No change
+9,Finland,Helsinki,,,left,No change
+10,Finland,Helsinki,4.1,2.6,none,Light purple
+11,Finland,Helsinki,,,left,No change
+12,Finland,Helsinki,1.4,1.1,none,Light purple
+13,Finland,Helsinki,5.0,4.3,none,Light purple
+14,Finland,Helsinki,3.2,2.8,none,Light purple
+15,Finland,Helsinki,,,left,No change
+16,Finland,Helsinki,,,left,No change
+17,Finland,Helsinki,,,left,No change
+18,Finland,Helsinki,,,left,No change
+19,Finland,Helsinki,,,left,No change
+20,Finland,Helsinki,,,left,No change
+21,Finland,Helsinki,,,left,No change
+22,Finland,Helsinki,,,left,No change
+23,Finland,Helsinki,,,left,No change
+24,Finland,Helsinki,,,left,No change
+25,Finland,Helsinki,2.3,2.1,none,Light purple
+26,Finland,Helsinki,,,left,No change
+27,Finland,Helsinki,,,left,No change
+28,Finland,Helsinki,,,left,No change
+29,Finland,Helsinki,,,left,No change
+30,Finland,Helsinki,,,left,No change
+31,Finland,Helsinki,,,left,No change
+32,Finland,Helsinki,,,left,No change
+33,Finland,Helsinki,,,left,No change
+34,Finland,Helsinki,,,left,No change
+35,Finland,Helsinki,,,left,No change
+36,Finland,Helsinki,,,left,No change
+37,Finland,Helsinki,,,left,No change
+38,Finland,Helsinki,,,left,No change
+39,Finland,Helsinki,,,left,No change
+40,Finland,Helsinki,1.1,1.0,none,Light purple
+41,Finland,Helsinki,1.8,1.4,none,Light purple
+42,Finland,Helsinki,5.3,4.9,none,Light purple
+43,Finland,Helsinki,,,left,No change
+44,Finland,Helsinki,,,left,No change
+45,Finland,Helsinki,,,left,No change
+46,Finland,Helsinki,,,left,No change
+47,Finland,Helsinki,,,left,No change
+48,Finland,Helsinki,,,left,No change
+49,Finland,Helsinki,,,left,No change
+50,Finland,Helsinki,,,left,No change
+1,Nigeria,Benin City,,,left,No change
+2,Nigeria,Benin City,,,left,No change
+3,Nigeria,Benin City,1.0,0.9,none,Light purple
+4,Nigeria,Benin City,,,left,No change
+5,Nigeria,Benin City,34,30,none,Deep purple
+6,Nigeria,Benin City,,,left,No change
+7,Nigeria,Benin City,24,16,none,Deep purple
+8,Nigeria,Benin City,,,left,No change
+9,Nigeria,Benin City,,,left,Light purple
+10,Nigeria,Benin City,,,left,Light purple
+11,Nigeria,Benin City,71,43,none,Deep purple
+12,Nigeria,Benin City,,,left,No change
+13,Nigeria,Benin City,1.6,1.0,none,Light purple
+14,Nigeria,Benin City,,,left,No change
+15,Nigeria,Benin City,,,left,No change
+16,Nigeria,Benin City,1.7,1.4,none,Light purple
+17,Nigeria,Benin City,5.0,5.2,none,Light purple
+18,Nigeria,Benin City,10,7.6,none,Light purple
+19,Nigeria,Benin City,26,22,none,Deep purple
+20,Nigeria,Benin City,10,8.3,none,Light purple
+21,Nigeria,Benin City,,,left,No change
+22,Nigeria,Benin City,5.5,5.2,none,Light purple
+23,Nigeria,Benin City,210,190,none,Deep purple
+24,Nigeria,Benin City,14,12,none,Light purple
+25,Nigeria,Benin City,4.8,4.9,none,Light purple
+26,Nigeria,Benin City,3.9,3.4,none,Light purple
+27,Nigeria,Benin City,8.0,7.9,none,Light purple
+28,Nigeria,Benin City,91,70,none,Deep purple
+29,Nigeria,Benin City,,,left,No change
+30,Nigeria,Benin City,1000,1000,right,Deep purple
+31,Nigeria,Benin City,5.7,5.2,none,Light purple
+32,Nigeria,Benin City,87,82,none,Deep purple
+33,Nigeria,Benin City,,,left,Light purple
+34,Nigeria,Benin City,34,33,none,Deep purple
+35,Nigeria,Benin City,,,left,No change
+36,Nigeria,Benin City,,,left,No change
+37,Nigeria,Benin City,,,left,No change
+38,Nigeria,Benin City,,,left,No change
+39,Nigeria,Benin City,11,9.8,none,Light purple
+40,Nigeria,Benin City,550,490,none,Deep purple
+41,Nigeria,Benin City,,,left,No change
+42,Nigeria,Benin City,4.3,3.4,none,Light purple
+43,Nigeria,Benin City,3.4,2.8,none,Light purple
+44,Nigeria,Benin City,,,left,No change
+45,Nigeria,Benin City,1.1,0.9,none,Light purple
+46,Nigeria,Benin City,38,29,none,Deep purple
+47,Nigeria,Benin City,3.7,3.4,none,Light purple
+48,Nigeria,Benin City,96,63,none,Deep purple
+49,Nigeria,Benin City,3.6,2.7,none,Light purple
+50,Nigeria,Benin City,190,190,none,Deep purple
