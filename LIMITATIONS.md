@@ -369,13 +369,50 @@ rate of 0.125 kg/day against a measured consumer mean of 0.030 kg/day -
 roughly 4x. If that holds on inspection it is a more useful finding than
 the novelty claim it replaces.
 
-**Open and unresolved:** our Monte Carlo mean risk (4.8e-3, ~4,800 per
-million) is 50-300x the Ado-Ekiti figure (14-86 per million). That gap is
-not explained yet. It could be concentration differences, a different
-potency factor, or a different risk model. **It must be reconciled before
-any of these risk numbers are quoted outside this repository.** Both
-papers were inaccessible to direct fetch at the time of writing; this
-entry records the discrepancy rather than hiding it.
+**RECONCILED 2026-12-24.** The gap against Olusola et al. (2024),
+Ado-Ekiti, *Journal of Trace Elements and Minerals* 8:100158, is fully
+accounted for arithmetically. Two factors pulling in opposite directions:
+
+| | |
+|---|---|
+| Their 7 loaves: 0.01-0.06 mg/kg, mean **0.043** | vs Benin City mean **51.1**, median **3.65** |
+| Concentration ratio | **1,193x** at the mean, 85x at the median |
+| Their risk per mg/kg (86e-6 / 0.06) | **1.43e-3** |
+| Ours (30.4 g/day, 60 kg, WHO slope 0.19) | **9.63e-5** |
+| They are more conservative per mg/kg by | **14.9x** |
+| Net: 1,193 / 14.9 | **80x** -> 4,770 / 80 = **60 per million**, inside their 14-86 |
+
+Their two published endpoints are internally consistent (86e-6/0.06 =
+1.433e-3; 14e-6/0.01 = 1.400e-3, within 2.4%), so their risks really are
+linear in their measured concentrations and the ratio is a real combined
+factor rather than curve-fitting. Units match throughout: 1 ug/g = 1
+mg/kg. There is no unit error in `exposure.py`.
+
+**What is verified vs back-solved.** Their concentrations (0.01-0.06
+mg/kg) and adult risks (14-86 per million) are taken directly from the
+paper. The *split* of their 14.9x into a slope factor and an intake rate
+is back-solved: it is consistent with US EPA IRIS OSF = 0.7 (3.68x WHO's
+0.19) paired with IR/BW ~ 0.00205 kg/kg/day, i.e. ~123 g/day at 60 kg or
+~143 g/day at 70 kg - about 4x our measured 30.4 g/day consumer mean.
+That decomposition is inference from their published ratio and awaits
+direct inspection of their Methods section. The 14.9x total does not
+depend on it.
+
+**The more interesting observation.** Ado-Ekiti is not low relative to
+us; it is low relative to everyone. Its highest loaf (0.06 mg/kg) sits
+**18x below the lowest value reported in any other Nigerian study** -
+Abuja 3.6-9.2, Jalingo 2.5-11.5, Kaduna 3.7-12.1, Eastern Nigeria
+1.2-10.4, Uyo 1.1-3.8, Ibadan 1.2-9.3, all mg/kg. Benin City sits inside
+that range at the low end and extends far above it. So the outlier
+requiring explanation is Ado-Ekiti, not Benin City. A 100-1,000x spread
+across published Nigerian bromate measurements is itself a finding, and
+it reinforces L4 (analytical heterogeneity) and L7 (geographic scope):
+these studies are not measuring a single national quantity.
+
+**Hold lifted.** The risk figures may now be quoted outside this
+repository. The constraints that remain are the ordinary ones already
+registered - the bromate reference dose is provisional (L3), the data is
+one city in one period (L7), and the intake term carries L13 and L14.
 
 ---
 

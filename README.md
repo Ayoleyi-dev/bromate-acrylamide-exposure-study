@@ -72,6 +72,15 @@ The defensible contribution is narrower: applying that framework to the
 KI/PTZ spectrophotometric assay specifically, with intake **measured**
 from national survey microdata rather than assumed. See L17.
 
+**A note on how much Nigerian bromate measurements disagree.** Published
+values span roughly three orders of magnitude: Uyo 1.1–3.8, Ibadan
+1.2–9.3, Eastern Nigeria 1.2–10.4, Jalingo 2.5–11.5, Abuja 3.6–9.2,
+Kaduna 3.7–12.1 mg/kg — against Ado-Ekiti at **0.01–0.06 mg/kg**, whose
+highest loaf is 18× below the lowest value anyone else reports. Benin
+City sits inside the common range and extends far above it. Any national
+statement about bromate in Nigerian bread has to confront that spread
+first; this project does not claim to resolve it.
+
 **6. The fortification is substantial, but misses the deficiencies that
 matter most locally.** One pack provides 124% of the daily value for
 riboflavin and 46% for vitamin A, but only **11% for iron and 11% for
