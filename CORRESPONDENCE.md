@@ -67,6 +67,76 @@ email therefore asks Pohjanvirta to forward.
 
 Follow-up due ~2027-01-21 if no reply.
 
+---
+
+## 2026-12-24 (second message) — detection-limit finding and reconciliation
+
+**Addressed to:** the same corresponding author, same thread.
+**Why a second message the same day:** it carries new substantive
+findings about the paper's own method, not a chase for the first
+request. Sent from the same address to keep the thread intact.
+
+### Text
+
+> Subject: Re: Query on Table 1 — bread bromate study (J Food Nutr Res 11(2):109–114)
+>
+> Dear Professor Pohjanvirta,
+>
+> Apologies for writing twice in one day. Two results came out of the
+> analysis that bear on your paper directly, and I thought you would
+> rather see them now than in a month.
+>
+> **1. Your detection limit, set against measured intake.**
+>
+> I derived Nigerian bread consumption from GHS-Panel Wave 5 (n = 4,715
+> households): 30.4 g/person/day among consumers, 24.6 g median, 69.6 g
+> at the 95th percentile. Using the WHO bromate potency of 0.19 per
+> mg/kg bw/day, a loaf sitting exactly at your 0.77 µg/g detection limit
+> — and therefore recorded as a non-detect — gives the median bread
+> consumer **6.0× the 1×10⁻⁵ excess-risk benchmark**, and the lightest
+> 5% of consumers 2.0×. Clearing a loaf at 1×10⁻⁵ would require an LOD
+> near 0.128 µg/g for a median consumer, or 0.045 µg/g for a heavy one.
+>
+> I don't offer this as a criticism of the method. Your paper is
+> explicit that the KI and PTZ approaches are meant as affordable,
+> field-deployable alternatives where chromatography is unavailable, and
+> that case stands. The narrower point is that for screening at this
+> limit, a non-detect cannot be read as a clearance. I have since found
+> the reasoning formalised in Belgian FASFC Opinion 15-2019, so the
+> framework is not mine — only its application to this assay.
+>
+> **2. Reconciling your data with Olusola et al. (2024).**
+>
+> That Ado-Ekiti study (J Trace Elem Miner 8:100158) reports 0.01–0.06
+> mg/kg across 7 loaves and 14–86 excess cancers per million. My
+> estimate from your Table 1 is roughly 4,800 per million. The gap
+> resolves arithmetically: a 1,193× difference in mean concentration,
+> offset by their risk-per-mg/kg being 14.9× higher than mine
+> (consistent with EPA IRIS OSF 0.7 and an assumed intake near 125
+> g/day). 1,193 ÷ 14.9 ≈ 80, and 4,800 ÷ 80 ≈ 60 per million, inside
+> their reported range.
+>
+> What struck me is that Ado-Ekiti's highest loaf sits about 18× below
+> the lowest value in any of the six other Nigerian studies you cite.
+> Your Benin City data sits inside that range and extends above it;
+> theirs sits two orders of magnitude beneath all of it.
+>
+> None of this would have been possible from a summary table, so thank
+> you for publishing the full loaf-by-loaf results. Everything above,
+> including a register of its own limitations, is at
+> github.com/Ayoleyi-dev/bromate-acrylamide-exposure-study — I would
+> welcome being told where it is wrong.
+>
+> With thanks,
+> Ayoleyi Gbenga-Ayodeji Marvelous
+> Undergraduate, Department of Biochemistry
+> University of Lagos
+
+### Status
+
+- [ ] Sent
+- [ ] Reply received
+
 If no reply after 3-4 weeks, send one polite follow-up, then close L1 and
 L2 as "requested, no response" and proceed on the published table alone.
 Both limitations are already written so that the project stands without it.
