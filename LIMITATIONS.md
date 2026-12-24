@@ -118,6 +118,17 @@ ug/g for 6 of 7 Finnish ones, with a published natural background of
 7.3 +/- 2.3 ug/g (Cunningham & Warner 2000, n=5). The Nigerian excess is
 corroborated by an independent method.
 
+**A consequence that turned out to be a finding, not a limitation.** Once
+measured intake was available, the 0.77 ug/g detection limit could be
+tested against the risk benchmark directly. A loaf at exactly the LOD
+gives the median consumer 6.0x the 1e-5 benchmark, and 100% of consumers
+exceed it. So the 19 Nigerian and 42 Finnish samples recorded as "<LOD"
+are **not** demonstrated to be below the risk benchmark - the assay
+cannot see that far down. Reported as finding 5 in the README, and the
+reason our left-censoring sensitivity analysis matters more than it
+first appeared: the substitution choice is not a technicality, it is the
+difference between 61% and 100% of consumers over the benchmark.
+
 ---
 
 ## L5 - One sample is right-censored

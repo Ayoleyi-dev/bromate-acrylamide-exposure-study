@@ -191,6 +191,55 @@ def run_monte_carlo(df, root, bw):
         print_mc("ALL-POPULATION intake (includes non-consumers)",
                  monte_carlo(impute(ng, "half"), rng, intake_path=intake_path,
                              consumers_only=False))
+        lod_adequacy(intake_path, bw)
+
+
+def lod_adequacy(intake_path: Path, bw_kg: float = 60.0) -> None:
+    """Is the assay sensitive enough to certify safety at all?
+
+    A "<LOD" result is routinely read as "clean". That reading is only
+    valid if a loaf sitting exactly AT the detection limit would be below
+    the risk benchmark. Combining the assay's LOD with measured intake
+    tests that directly - and it is a question neither source dataset can
+    answer alone: the bread paper has the assay but no intake, the survey
+    has intake but no contamination.
+    """
+    if not intake_path.exists():
+        return
+    d = pd.read_csv(intake_path)
+    d = d[d["intake_g_day"] > 0]
+    x = d["intake_g_day"].to_numpy(float)
+    w = d["person_weight"].to_numpy(float)
+
+    def wq(q):
+        i = np.argsort(x)
+        xs, ws = x[i], w[i]
+        c = np.cumsum(ws) - 0.5 * ws
+        return float(np.interp(q / 100.0, c / ws.sum(), xs))
+
+    risk_at_lod = LOD_UGG * x / 1000.0 / bw_kg * SLOPE
+    share = 100 * w[risk_at_lod > 1e-5].sum() / w.sum()
+    needed = 1e-5 * 1000 * bw_kg / (wq(50) * SLOPE)
+
+    print()
+    print("=" * 76)
+    print("IS THE ASSAY SENSITIVE ENOUGH TO CERTIFY SAFETY?")
+    print(f"Risk to a bread consumer from a loaf sitting exactly at the "
+          f"{LOD_UGG} ug/g limit")
+    print("=" * 76)
+    for name, q in (("lightest 5% of consumers", 5), ("median consumer", 50),
+                    ("heaviest 5% of consumers", 95)):
+        i = wq(q)
+        r = LOD_UGG * i / 1000.0 / bw_kg * SLOPE
+        print(f"   {name:<26} {i:5.1f} g/day  ->  {r:.2e}  "
+              f"({r / 1e-5:5.1f}x the 1e-5 benchmark)")
+    print(f"\n   {share:.1f}% of bread consumers exceed 1e-5 from a loaf "
+          f"reported as NON-DETECT.")
+    print(f"   An LOD of {needed:.3f} ug/g would be needed to certify the "
+          f"median consumer;")
+    print(f"   the KI method's {LOD_UGG} ug/g is {LOD_UGG / needed:.1f}x too high.")
+    print("\n   So 'below the detection limit' does not mean 'below the risk")
+    print("   benchmark' for this method. A non-detect is not a pass.")
 
 
 def main() -> None:

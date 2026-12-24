@@ -36,7 +36,22 @@ dough, and the noodle block is steamed and flash-fried.
 question.** One 120 g pack delivers **1,888 mg of sodium — 94% of the WHO
 adult daily limit.** Two packs is 189%.
 
-**5. The fortification is substantial, but misses the deficiencies that
+**5. A "non-detect" from the standard assay does not mean the bread is
+safe.** The KI spectrophotometric method used in the source study has a
+detection limit of 0.77 µg/g. Combined with measured Nigerian intake, a
+loaf sitting *exactly at* that limit — and therefore reported as clean —
+delivers **6.0× the 1e-5 risk benchmark to the median bread consumer, and
+2.0× to the lightest 5%**. **100% of bread consumers exceed the benchmark
+from a loaf reported as non-detect.** Certifying the median consumer would
+need an LOD near **0.128 µg/g**; the method in use is about **6× too
+insensitive** for the job.
+
+This is the finding that required both datasets. The bread study has the
+assay but no intake data; the survey has intake but no contamination. The
+question only becomes answerable at the intersection, which is why it
+appears here and not in either source.
+
+**6. The fortification is substantial, but misses the deficiencies that
 matter most locally.** One pack provides 124% of the daily value for
 riboflavin and 46% for vitamin A, but only **11% for iron and 11% for
 zinc** — the two micronutrient deficiencies with the heaviest burden in
