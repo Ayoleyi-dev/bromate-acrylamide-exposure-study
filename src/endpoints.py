@@ -41,8 +41,28 @@ ADI_TBHQ = 0.7           # mg/kg bw/day, JECFA 1997 (INS 319)
 TARGET_SODIUM = 2000.0   # mg/day, WHO adult recommendation
 CONCERN_MOE = 10_000
 
-# --- intake scenarios -------------------------------------------------
-WHEAT_LOW, WHEAT_HIGH = 40.0, 68.5   # g/day, upper bound on bread
+# --- intake, measured ------------------------------------------------
+# Superseded: wheat-supply bounds of 40-68.5 g/day, which were an upper
+# bound on ALL wheat products, not bread. Now measured directly from
+# GHS-Panel Wave 5 (see src/intake_microdata.py). Keeping one basis
+# across every table and figure, so nothing on the page disagrees.
+def _measured_intake():
+    p = Path(__file__).resolve().parents[1] / "data" / "nigeria_bread_intake_g_day.csv"
+    if not p.exists():
+        return 24.6, 69.6, "FALLBACK literature values"
+    import numpy as _np
+    d = pd.read_csv(p)
+    d = d[d["intake_g_day"] > 0]
+    x = d["intake_g_day"].to_numpy(float)
+    w = d["person_weight"].to_numpy(float)
+    i = _np.argsort(x)
+    xs, ws = x[i], w[i]
+    cw = (_np.cumsum(ws) - 0.5 * ws) / ws.sum()
+    q = _np.interp([0.5, 0.95], cw, xs)
+    return float(q[0]), float(q[1]), f"GHS-Panel W5 consumers, n={len(x):,}"
+
+
+INTAKE_MED, INTAKE_P95, INTAKE_SRC = _measured_intake()
 # Net weight of the Chicken Flavour Super Pack, confirmed from the pack
 # 2026-12-24 (L11 closed).
 PACK_G = 120.0
@@ -76,11 +96,11 @@ def bromate_block(df: pd.DataFrame) -> pd.DataFrame:
     ng = impute(df[df["country"] == "Nigeria"], "half")
     rows = []
     for stat, conc in (("median loaf", ng.median()), ("mean, all samples", ng.mean())):
-        for label, g in (("FAOSTAT bound", WHEAT_LOW), ("USDA bound", WHEAT_HIGH)):
+        for label, g in (("median consumer", INTAKE_MED), ("P95 consumer", INTAKE_P95)):
             d = dose_from_food(conc, g)
             rows.append({
                 "food": "bread", "compound": "bromate",
-                "basis": f"{stat}, {label} ({g:.0f} g/d)",
+                "basis": f"{stat}, {label} ({g:.1f} g/d)",
                 "dose_mg_kg_d": f"{d:.2e}",
                 "metric": "MOE", "value": round(moe(BMDL_BROMATE, d), 1),
                 "flag": "CONCERN" if moe(BMDL_BROMATE, d) < CONCERN_MOE else "",
@@ -90,11 +110,11 @@ def bromate_block(df: pd.DataFrame) -> pd.DataFrame:
 
 def acrylamide_block() -> pd.DataFrame:
     rows = []
-    for g in (WHEAT_LOW, WHEAT_HIGH):
+    for lbl, g in (("median consumer", INTAKE_MED), ("P95 consumer", INTAKE_P95)):
         d = dose_from_food(ACRY_BREAD, g)
         rows.append({
             "food": "bread", "compound": "acrylamide",
-            "basis": f"UK retail mean, {g:.0f} g/d",
+            "basis": f"UK retail mean, {lbl} ({g:.1f} g/d)",
             "dose_mg_kg_d": f"{d:.2e}",
             "metric": "MOE", "value": round(moe(BMDL_ACRYLAMIDE, d), 1),
             "flag": "CONCERN",

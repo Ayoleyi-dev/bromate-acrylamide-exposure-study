@@ -337,6 +337,48 @@ quantity the slope factor was built for. Neither is quoted alone.
 
 ---
 
+## L17 - The detection-limit finding is an application, not a new method
+
+**What:** finding 5 was initially written as though nobody had asked
+whether an assay's detection limit is adequate to demonstrate compliance
+with a risk benchmark. A literature check showed otherwise, and the
+claim has been narrowed.
+
+**What already exists:**
+
+- **The framework is published.** Belgian FASFC Scientific Committee
+  Opinion 15-2019 (SciCom 2018-12) sets out a stepwise method: derive an
+  "estimated acceptable concentration" (EAC) from a reference point,
+  estimate the highest dietary exposure corresponding to the lowest
+  achievable analytical decision limit (CCalpha), compare it to the
+  toxicological screening value, and - verbatim - "If higher, the
+  sensitivity of the analytical method needs to be improved." For
+  genotoxic carcinogens the screening value is BMDL10 divided by the MOE
+  uncertainty factor. That is this finding's logic, formalised, in 2019.
+- **"Non-detect is not absence" is standard policy** at FAO/WHO, US EPA,
+  Health Canada and EFSA, with established substitution conventions
+  (zero, LOD/2, LOD) and sensitivity analysis.
+- **Nigerian bromate exposure assessments exist**, including an Ado-Ekiti
+  study reporting roughly 14-86 excess cancers per million from bread.
+
+**What is still defensible as a contribution:** applying the framework to
+the KI/PTZ spectrophotometric assay specifically, and measuring the
+intake term from national survey microdata instead of assuming it. At
+least one published Nigerian assessment appears to assume an ingestion
+rate of 0.125 kg/day against a measured consumer mean of 0.030 kg/day -
+roughly 4x. If that holds on inspection it is a more useful finding than
+the novelty claim it replaces.
+
+**Open and unresolved:** our Monte Carlo mean risk (4.8e-3, ~4,800 per
+million) is 50-300x the Ado-Ekiti figure (14-86 per million). That gap is
+not explained yet. It could be concentration differences, a different
+potency factor, or a different risk model. **It must be reconciled before
+any of these risk numbers are quoted outside this repository.** Both
+papers were inaccessible to direct fetch at the time of writing; this
+entry records the discrepancy rather than hiding it.
+
+---
+
 ## L16 - CLOSED 2026-12-24: no unmapped units in the bread item
 
 **Original concern:** households report "2 loaves", not kilograms, so

@@ -23,8 +23,10 @@ exceeded the analytical calibration range at >1000 µg/g; the worst Finnish
 loaf was 5.3 µg/g.
 
 **2. Bromate is the single worst exposure in either food, by one to two
-orders of magnitude.** Margins of exposure of **11 to 267**, against a
-concern threshold of 10,000.
+orders of magnitude.** Margins of exposure of **11 to 434** against a
+concern threshold of 10,000 — 11 for a heavy bread eater (69.6 g/day) and
+the sample mean concentration, 434 for a typical eater (24.6 g/day) and a
+typical loaf. Intake measured, not assumed.
 
 **3. Instant noodles are not a meaningful cancer risk relative to bread.**
 Acrylamide margin of exposure for one 120 g pack is **1,063** — the same
@@ -56,10 +58,19 @@ limits and are not what this addresses. The finding is that a screening
 non-detect cannot be read as a clearance, not that regulators lack
 adequate confirmatory methods.
 
-This is the finding that required both datasets. The bread study has the
-assay but no intake data; the survey has intake but no contamination. The
-question only becomes answerable at the intersection, which is why it
-appears here and not in either source.
+**On novelty — checked, and narrower than first claimed.** The reasoning
+is an established framework, not an invention here: the Belgian FASFC
+Scientific Committee's Opinion 15-2019 sets out a stepwise method that
+derives a risk-based acceptable concentration and then states that where
+dietary exposure at the lowest achievable analytical decision limit
+exceeds the toxicological screening value, "the sensitivity of the
+analytical method needs to be improved." That non-detects are not proof
+of absence is standard policy at WHO/FAO, US EPA, Health Canada and
+EFSA. Dietary bromate risk assessments for Nigerian bread also exist.
+
+The defensible contribution is narrower: applying that framework to the
+KI/PTZ spectrophotometric assay specifically, with intake **measured**
+from national survey microdata rather than assumed. See L17.
 
 **6. The fortification is substantial, but misses the deficiencies that
 matter most locally.** One pack provides 124% of the daily value for
@@ -191,7 +202,7 @@ and are reported separately rather than averaged.
 
 ## What this does not establish
 
-Read [`LIMITATIONS.md`](LIMITATIONS.md) before citing any number here. It registers sixteen limitations, each named against the specific claim it
+Read [`LIMITATIONS.md`](LIMITATIONS.md) before citing any number here. It registers seventeen limitations, each named against the specific claim it
 threatens, written before results were finalised. Four have since been
 closed by obtaining primary data; the rest stand.
 
@@ -229,7 +240,7 @@ src/
   og_card.py           social preview card
   make_pdfs.py         renders these documents to docs/*.pdf
 figures/           rendered PNGs
-LIMITATIONS.md     sixteen registered limitations
+LIMITATIONS.md     seventeen registered limitations
 CORRESPONDENCE.md  data request log
 ```
 
@@ -292,3 +303,4 @@ of Lagos.*
 *Source bread data © the original authors under CC BY 4.0. Analysis and
 figures in this repository are original work. This is an independent
 student case study, not dietary or medical advice.*
+

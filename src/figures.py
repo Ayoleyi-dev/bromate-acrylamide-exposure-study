@@ -14,9 +14,9 @@ import matplotlib as mpl
 import matplotlib.pyplot as plt
 import numpy as np
 
-from endpoints import (BMDL_ACRYLAMIDE, BMDL_BROMATE, NA_PER_100G, PACK_G,
-                       SATFAT_BUDGET_G, SATFAT_PER_100G, TARGET_SODIUM,
-                       dose_from_food, moe)
+from endpoints import (BMDL_ACRYLAMIDE, BMDL_BROMATE, INTAKE_MED, INTAKE_P95,
+                       NA_PER_100G, PACK_G, SATFAT_BUDGET_G, SATFAT_PER_100G,
+                       TARGET_SODIUM, dose_from_food, moe)
 from exposure import LOD_UGG, impute, load
 
 # --- palette ----------------------------------------------------------
@@ -114,14 +114,18 @@ def fig1_bromate_distribution(df):
 def fig2_moe(df):
     ng = impute(df[df["country"] == "Nigeria"], "half")
     rows = [
-        ("Bromate — Benin City bread, mean", moe(BMDL_BROMATE,
-         dose_from_food(ng.mean(), 68.5)), True),
-        ("Bromate — Benin City bread, median loaf", moe(BMDL_BROMATE,
-         dose_from_food(ng.median(), 68.5)), True),
+        ("Bromate — mean loaf, heavy bread eater", moe(BMDL_BROMATE,
+         dose_from_food(ng.mean(), INTAKE_P95)), True),
+        ("Bromate — mean loaf, typical eater", moe(BMDL_BROMATE,
+         dose_from_food(ng.mean(), INTAKE_MED)), True),
+        ("Bromate — median loaf, heavy bread eater", moe(BMDL_BROMATE,
+         dose_from_food(ng.median(), INTAKE_P95)), True),
+        ("Bromate — median loaf, typical eater", moe(BMDL_BROMATE,
+         dose_from_food(ng.median(), INTAKE_MED)), True),
         ("Acrylamide — Indomie, 1 pack (120 g)", moe(BMDL_ACRYLAMIDE,
          dose_from_food(80.0 / 1000, PACK_G)), False),
-        ("Acrylamide — bread, 68 g/day", moe(BMDL_ACRYLAMIDE,
-         dose_from_food(83.4 / 1000, 68.5)), False),
+        ("Acrylamide — bread, typical eater", moe(BMDL_ACRYLAMIDE,
+         dose_from_food(83.4 / 1000, INTAKE_MED)), False),
     ]
     rows.sort(key=lambda r: r[1])
     labels = [r[0] for r in rows]
@@ -150,8 +154,9 @@ def fig2_moe(df):
     ax.spines["left"].set_color(AXIS)
 
     _title(fig, "Every exposure modelled falls in the concern band",
-           "Margin of exposure = benchmark dose ÷ estimated intake. 60 kg adult. "
-           "Lower is worse.")
+           f"Margin of exposure = benchmark dose ÷ intake. 60 kg adult, bread "
+           f"intake measured from GHS-Panel Wave 5 "
+           f"({INTAKE_MED:.1f} and {INTAKE_P95:.1f} g/day). Lower is worse.")
     _source(fig, "* Bromate reference dose is provisional (see LIMITATIONS L3); "
                  "the ordering is robust, the absolute values are not.")
     fig.subplots_adjust(left=0.285, right=0.985, top=0.78, bottom=0.19)
