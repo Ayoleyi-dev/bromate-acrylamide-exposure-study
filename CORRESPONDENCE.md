@@ -18,9 +18,9 @@ Note on the address: the corresponding author's email is **not printed in
 the published record**. Checked and absent from (a) the University of
 Helsinki institutional reprint, (b) the SciEP HTML landing page at
 pubs.sciepub.com/jfnr/11/2/1/, and (c) the publisher's own PDF, where the
-line "*Corresponding author:" appears with no address following it. The
-address used follows the standard helsinki.fi firstname.lastname
-convention. If it bounces, fallbacks are ResearchGate (author is active)
+line "*Corresponding author:" appears with no address following it. An
+address was obtained separately and is not reproduced in this public log.
+Fallback routes, if it bounces: ResearchGate, where the author is active,
 or the University of Helsinki research portal profile.
 
 No contact address was found for the first author, E. U. Osemwowa. The
