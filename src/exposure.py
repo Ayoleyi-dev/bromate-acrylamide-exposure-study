@@ -81,6 +81,118 @@ def risk_table(conc_ugg: float, bw_kg: float, intakes_g: list[float]) -> pd.Data
     return pd.DataFrame(rows)
 
 
+INTAKE_CSV = "nigeria_bread_intake_g_day.csv"
+
+
+def load_empirical_intake(path: Path, consumers_only: bool = True):
+    """Survey-derived bread intake (g/person/day) with normalised weights."""
+    d = pd.read_csv(path)
+    if consumers_only:
+        d = d[d["intake_g_day"] > 0]
+    intakes = d["intake_g_day"].to_numpy(float)
+    w = d["person_weight"].to_numpy(float)
+    return intakes, w / w.sum()
+
+
+def draw_intake(rng, n, intake_path: Path | None, consumers_only=True):
+    """Real survey intakes if we have them, an honest guess if we don't.
+
+    The triangular prior is NOT a measurement. It encodes only what we can
+    defend without a survey: a floor, a typical day, a heavy-consumer
+    ceiling. Every result built on it is labelled accordingly.
+    """
+    if intake_path is not None and intake_path.exists():
+        vals, probs = load_empirical_intake(intake_path, consumers_only)
+        label = (f"GHS-Panel W5 empirical, "
+                 f"{'consumers only' if consumers_only else 'all population'}, "
+                 f"n={len(vals):,}")
+        return rng.choice(vals, size=n, replace=True, p=probs), label
+    return (rng.triangular(25.0, 75.0, 200.0, size=n),
+            "ASSUMED PRIOR Triangular(25, 75, 200 g/day) - not a survey estimate")
+
+
+def monte_carlo(conc_samples, rng, n_iter=10_000, bw_kg=60.0,
+                intake_path=None, consumers_only=True, loaves_per_person=1):
+    """Propagate concentration AND intake variability together.
+
+    conc: empirical resampling with replacement from the observed loaves.
+    Empirical, not a fitted lognormal, because the data is violently
+    right-skewed and has a spike at the detection limit; a smooth fit
+    would erase both features, which are the whole story.
+
+    loaves_per_person: how many loaves one simulated person's lifetime
+    average is built from. 1 models somebody loyal to a single bakery.
+    A large number models somebody who buys all over town, whose lifetime
+    average collapses toward the sample mean (central limit theorem).
+    The slope factor applies to a LIFETIME AVERAGE dose, so this choice
+    changes what the percentiles even mean.
+    """
+    c = conc_samples.to_numpy(float)
+    conc = rng.choice(c, size=(n_iter, loaves_per_person), replace=True).mean(axis=1)
+    intake, intake_label = draw_intake(rng, n_iter, intake_path, consumers_only)
+    risk = conc * intake / 1000.0 / bw_kg * SLOPE
+    pct = [5, 25, 50, 75, 95, 99]
+    return {
+        "n_iter": n_iter,
+        "intake_label": intake_label,
+        "loaves_per_person": loaves_per_person,
+        "percentiles": dict(zip(pct, np.percentile(risk, pct))),
+        "mean": float(risk.mean()),
+        "above_1e5": float((risk > 1e-5).mean() * 100),
+        "above_1e4": float((risk > 1e-4).mean() * 100),
+    }
+
+
+def print_mc(title, res):
+    print()
+    print("=" * 76)
+    print(title)
+    print(f"  intake: {res['intake_label']}")
+    print(f"  n = {res['n_iter']:,} simulated people · "
+          f"{res['loaves_per_person']} loaf(s) averaged per person")
+    print("=" * 76)
+    for p, v in res["percentiles"].items():
+        print(f"   P{p:<3d} {v:.2e}   {v / 1e-5:9,.0f}x the WHO 1e-5 benchmark")
+    print(f"   mean {res['mean']:.2e}   {res['mean'] / 1e-5:9,.0f}x")
+    print(f"   above 1e-5 (1 in 100,000): {res['above_1e5']:5.1f}% of simulated people")
+    print(f"   above 1e-4 (1 in 10,000):  {res['above_1e4']:5.1f}%")
+
+
+def run_monte_carlo(df, root, bw):
+    ng = df[df["country"] == "Nigeria"]
+    intake_path = root / "data" / INTAKE_CSV
+    if not intake_path.exists():
+        intake_path = None
+        print()
+        print("!" * 76)
+        print("NO SURVEY INTAKE FILE. Falling back to an assumed prior.")
+        print(f"Drop {INTAKE_CSV} in data/ (see src/intake_microdata.py)")
+        print("and every figure below becomes a survey-based estimate instead.")
+        print("!" * 76)
+
+    rng = np.random.default_rng(42)
+
+    print_mc("PRIMARY · all 50 loaves, <LOD -> LOD/2, one bakery per person",
+             monte_carlo(impute(ng, "half"), rng, intake_path=intake_path))
+
+    no_out = ng[ng["censor_ki"] != "right"]
+    print_mc("SENSITIVITY · right-censored loaf (sample 30) dropped",
+             monte_carlo(impute(no_out, "half"), rng, intake_path=intake_path))
+
+    for m in ("zero", "lod"):
+        print_mc(f"SENSITIVITY · <LOD substituted with {m}",
+                 monte_carlo(impute(ng, m), rng, intake_path=intake_path))
+
+    print_mc("CHRONIC AVERAGING · 100 loaves per person, bought all over town",
+             monte_carlo(impute(ng, "half"), rng, intake_path=intake_path,
+                         loaves_per_person=100))
+
+    if intake_path is not None:
+        print_mc("ALL-POPULATION intake (includes non-consumers)",
+                 monte_carlo(impute(ng, "half"), rng, intake_path=intake_path,
+                             consumers_only=False))
+
+
 def main() -> None:
     root = Path(__file__).resolve().parents[1]
     df = load(root / "data" / "osemwowa2023_bread_samples.csv")
@@ -122,15 +234,11 @@ def main() -> None:
     print("corresponds to an upper-bound excess risk of 1e-5.")
     print("-" * 72)
 
-    # ---------------------------------------------------------------
-    # YOUR TURN. The numbers above use a single point estimate for bread
-    # intake. Real exposure assessment propagates uncertainty instead.
-    # Implement: draw conc from the empirical sample distribution and
-    # intake from a plausible distribution, then report the risk
-    # percentiles. Stub below - see the lesson notes.
-    # ---------------------------------------------------------------
+    # The tables above fix one concentration and one intake at a time.
+    # --mc varies both together, which is what real exposure assessment
+    # does, and reports the spread rather than a single number.
     if "--mc" in sys.argv:
-        raise NotImplementedError("Monte Carlo exposure model: your task")
+        run_monte_carlo(df, root, bw)
 
 
 if __name__ == "__main__":

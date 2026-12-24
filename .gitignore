@@ -3,3 +3,6 @@
 venv/
 .venv/
 .DS_Store
+
+data/raw_ghs_w5/
+data/raw_nlss/

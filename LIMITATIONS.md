@@ -209,6 +209,90 @@ sodium, **94% of the WHO adult daily target**.
 
 ---
 
+## L12 - The Monte Carlo intake prior is assumed, not measured
+
+**What:** `exposure.py --mc` draws bread intake from Triangular(25, 75,
+200 g/day) whenever `data/nigeria_bread_intake_g_day.csv` is absent. That
+is a statement of what we can defend without a survey - a floor, a typical
+day, a heavy-consumer ceiling - not a measurement. Putting a smooth curve
+on a guess does not make it data.
+
+**Claim threatened:** every Monte Carlo percentile, and the headline
+"% of people above 1e-5".
+
+**How we state it:** the run prints the prior in full and labels it
+ASSUMED PRIOR on every panel. Results from it are described as
+*illustrative of how variability propagates*, never as a population risk
+estimate. `src/intake_microdata.py` upgrades this automatically the moment
+GHS-Panel Wave 5 is processed; until then L6 and L12 both stand.
+
+---
+
+## L13 - At-home recall misses bread eaten outside the home
+
+**What:** GHS-Panel's 7-day food module records what a household consumed
+*at home*. Bread bought from a street vendor on the way to work, or eaten
+at a buka, may sit in a separate "meals away from home" module or nowhere
+at all. In Nigeria a substantial share of bread is eaten exactly that way.
+
+**Claim threatened:** the intake term, in a known direction - this biases
+intake, and therefore risk, **downwards**. The resulting estimate is
+conservative, which is the safer direction to be wrong in, but it should
+be stated rather than presented as neutral.
+
+---
+
+## L14 - Equal intra-household splitting, and a fixed 60 kg adult
+
+**What:** Dividing household bread by household size assumes a toddler and
+a labourer eat the same amount. They do not. The standard correction is
+Adult Male Equivalents, which weights members by age and sex; we do not
+apply it. Separately, every dose in the project divides by a fixed 60 kg
+body weight.
+
+**Claim threatened:** per-person intake and per-kg dose, in *opposite*
+directions for children. A child eats less bread than the household
+average (so equal splitting overstates their intake) but weighs far less
+than 60 kg (so a fixed body weight understates their dose). The two errors
+do not cancel, and the net effect on children is unknown. No statement in
+this project should be read as applying to children.
+
+---
+
+## L15 - One loaf per simulated person is a model of bakery loyalty
+
+**What:** The primary Monte Carlo draws a single loaf concentration per
+simulated person. That models somebody who buys from one bakery for life,
+at that bakery's contamination level.
+
+**Why it matters:** the WHO slope factor applies to a **lifetime average**
+dose. Somebody who buys from different bakeries sees their lifetime
+average pulled toward the sample mean by the central limit theorem, and
+the spread between people collapses. The run shows both: at 1 loaf per
+person the P5-to-P99 risk spans roughly four orders of magnitude; at 100
+loaves it spans less than one, while the **mean is unchanged**.
+
+**How we state it:** the two panels answer different questions and both
+are reported. Single-draw percentiles describe *inter-individual
+variability under bakery loyalty*; the averaged panel is closer to the
+quantity the slope factor was built for. Neither is quoted alone.
+
+---
+
+## L16 - Unmapped non-standard units (pending)
+
+**What:** Households report bread as "2 loaves" or "3 slices", not in
+kilograms, so quantities must be joined to the survey's conversion factor
+table on item and unit. Some rows never match.
+
+**How we will state it:** `intake_microdata.py` is written to report the
+exact percentage of unmapped rows rather than dropping them quietly. That
+percentage, and the direction of the bias it creates, gets recorded here
+once the survey is processed. This entry is a placeholder and is marked as
+such until then.
+
+---
+
 ## L9 - No Nigerian acrylamide measurements exist in our data
 
 **What:** Every acrylamide concentration used is from outside Nigeria -
