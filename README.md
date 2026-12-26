@@ -300,14 +300,12 @@ of Helsinki — for publishing their full per-sample table rather than a
 summary, under CC BY 4.0. This analysis would not have been possible from
 a summary.
 
-With thanks also to the Department of Biochemistry, University of Lagos,
-and to everyone who read a draft or argued with a number. Any remaining
-errors are mine.
+With thanks also to everyone who read a draft or argued with a number.
+Any remaining errors are mine.
 
 ---
 
-*Ayoleyi Gbenga-Ayodeji Marvelous — Department of Biochemistry, University
-of Lagos.*
+*Ayoleyi Gbenga-Ayodeji Marvelous.*
 
 *Source bread data © the original authors under CC BY 4.0. Analysis and
 figures in this repository are original work. This is an independent

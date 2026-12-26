@@ -11,7 +11,7 @@ noted.
 **Addressed to:** the corresponding author, Dept. of Food Hygiene and
 Environmental Health, University of Helsinki. Address not reproduced here —
 it is not published in the paper, and this log is public.
-**Sent by:** A. Gbenga-Ayodeji, from University of Lagos address
+**Sent by:** A. Gbenga-Ayodeji, from an institutional address
 **Concerns:** L1 (per-sample grain types), L2 (stain/LOD mismatch count)
 
 Note on the address: the corresponding author's email is **not printed in
@@ -56,12 +56,11 @@ email therefore asks Pohjanvirta to forward.
 >
 > With thanks,
 > Ayoleyi Gbenga-Ayodeji Marvelous
-> Undergraduate, Department of Biochemistry
-> University of Lagos
+> Undergraduate
 
 ### Status — UNDELIVERABLE, closed 2026-12-26
 
-- [x] Attempted 2026-12-24 from the author's University of Lagos address
+- [x] Attempted 2026-12-24 from the author's institutional address
 - [x] **Did not reach the recipient.** The address used did not resolve.
 - [ ] ~~Reply received~~ — not possible
 - [ ] ~~Data obtained~~ — not possible
@@ -144,8 +143,7 @@ request. Sent from the same address to keep the thread intact.
 >
 > With thanks,
 > Ayoleyi Gbenga-Ayodeji Marvelous
-> Undergraduate, Department of Biochemistry
-> University of Lagos
+> Undergraduate
 
 ### Status — NOT SENT, abandoned 2026-12-26
 

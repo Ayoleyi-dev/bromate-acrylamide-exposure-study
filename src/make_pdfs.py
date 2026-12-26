@@ -88,8 +88,7 @@ PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8">
 {body}
 </body></html>"""
 
-SUB = ("Ayoleyi Gbenga-Ayodeji Marvelous &middot; Department of Biochemistry, "
-       "University of Lagos &middot; "
+SUB = ("Ayoleyi Gbenga-Ayodeji Marvelous &middot; "
        "github.com/Ayoleyi-dev/bromate-acrylamide-exposure-study")
 
 
