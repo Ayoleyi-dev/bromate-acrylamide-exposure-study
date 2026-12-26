@@ -59,13 +59,28 @@ email therefore asks Pohjanvirta to forward.
 > Undergraduate, Department of Biochemistry
 > University of Lagos
 
-### Status
+### Status — UNDELIVERABLE, closed 2026-12-26
 
-- [x] **Sent 2026-12-24**, from the author's University of Lagos address
-- [ ] Reply received
-- [ ] Data obtained
+- [x] Attempted 2026-12-24 from the author's University of Lagos address
+- [x] **Did not reach the recipient.** The address used did not resolve.
+- [ ] ~~Reply received~~ — not possible
+- [ ] ~~Data obtained~~ — not possible
 
-Follow-up due ~2027-01-21 if no reply.
+**Why this failed, and why it is worth recording.** The corresponding
+author's email is not printed anywhere in the published record. Checked:
+the University of Helsinki institutional reprint, the SciEP article page
+at pubs.sciepub.com/jfnr/11/2/1/, and the publisher's own PDF, where the
+line "*Corresponding author:" appears with nothing after it. The address
+tried followed the standard institutional convention and did not reach
+them.
+
+No further contact will be attempted. L1 and L2 are therefore closed as
+**unobtainable**, not as "no response" — the distinction matters, because
+the authors were never given the chance to respond.
+
+That an open-access CC BY paper carries no reachable contact for its
+corresponding author is a small finding in itself. Reproducibility
+depends on being able to ask.
 
 ---
 
@@ -132,11 +147,13 @@ request. Sent from the same address to keep the thread intact.
 > Undergraduate, Department of Biochemistry
 > University of Lagos
 
-### Status
+### Status — NOT SENT, abandoned 2026-12-26
 
-- [ ] Sent
-- [ ] Reply received
+Never sent. The first message to the same address was undeliverable, so
+this one had nowhere to go. Kept in the log because the findings it
+describes are real and because the attempt is part of the record.
 
-If no reply after 3-4 weeks, send one polite follow-up, then close L1 and
-L2 as "requested, no response" and proceed on the published table alone.
-Both limitations are already written so that the project stands without it.
+Closed 2026-12-26: no reachable address, so no follow-up schedule
+applies. L1 and L2 proceed on the published table alone. Both were
+written from the start so the project stands without the authors'
+answer, which is why losing it costs the analysis nothing.

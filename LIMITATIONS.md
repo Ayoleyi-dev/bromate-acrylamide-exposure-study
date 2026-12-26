@@ -42,8 +42,13 @@ bromate level was reported; the study was not powered to detect one."
 We do **not** write "grain type does not affect bromate level." Absence of
 evidence is not evidence of absence, and the distinction is the whole point.
 
-**Action:** requested per-sample data from the corresponding author. If it
-arrives, this becomes a real sub-analysis. If not, L1 stands as written.
+**Action — closed as unobtainable 2026-12-26.** We tried to request the
+per-sample data from the corresponding author. No contact address is
+printed in the paper, the journal's article page or the institutional
+repository copy, and the address attempted did not reach them. There is
+no further route we are willing to pursue, so **L1 stands permanently as
+written**: the claim cannot be verified by anyone working from the
+published record, which is itself the point worth making.
 
 ---
 
@@ -76,7 +81,9 @@ field use by regulators, that difference matters.
 it does not affect the exposure result, and flag the implication for the
 visual method specifically.
 
-**Action:** raised with the corresponding author alongside L1.
+**Action — closed as unobtainable 2026-12-26.** Raised alongside L1 and
+blocked for the same reason: no reachable contact address. The
+discrepancy is reported here and left unresolved rather than guessed at.
 
 ---
 
